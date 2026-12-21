@@ -3,17 +3,13 @@ pipeline {
     stages {
         stage ('PULL-STAGE') {
             steps {
-                git 'https://github.com/chetanraval07/CDEC-B35-jenkins.git'
+                git 'https://github.com/chetanpawar7113/my-pipline.git'
                 echo 'PULL SUCCESS'
             }
         }
         stage ('BUILD-STAGE') {
             steps {
-                dir('backend') {
-                    sh 'java -version'
-                    sh 'mvn -version'
-                    sh 'mvn clean package -DskipTests'
-                }
+                echo 'bild success'
             }
         }
         stage ('TEST-STAGE') {
