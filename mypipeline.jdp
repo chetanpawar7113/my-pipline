@@ -1,40 +1,48 @@
 pipeline {
     agent any
+
     stages {
-        stage ('PULL-STAGE') {
+
+        stage('PULL-STAGE') {
             steps {
                 git 'https://github.com/chetanpawar7113/my-pipline.git'
                 echo 'PULL SUCCESS'
             }
         }
-        stage ('BUILD-Maven') {
-            steps {
-	        dir('backend') {
-		     sh 'java -version'
-		     sh 'mvn version'
-		     sh 'mvn clean package -DskipTests'
-                
-		}
-            }
-        }
-        stage ('TEST-Sonarqube-Scan') {
-            steps {
-	        dir('backend') {
-		    sh """
-		       mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                       -Dsonar.projectKey=sonarqube-app \
-                       -Dsonar.projectName='sonarqube-app' \
-                       -Dsonar.host.url=http://3.111.131.206:9000 \
-                       -Dsonar.token=sqp_ba162bd9ed8de58f666cdc563042e8cc63b4d82a
-		   """
-		   echo 'TEST SUCCESS'
-		}
 
+        stage('BUILD-MAVEN') {
+            steps {
+                dir('backend') {
+                    sh 'java -version'
+                    sh 'mvn -version'
+                    sh 'mvn clean package -DskipTests'
+                }
             }
         }
-        stage ('DEPLOY-STAGE') {
+
+        stage('TEST-SONARQUBE-SCAN') {
             steps {
-                echo "DEPLOY SUCCESS"
+                dir('backend') {
+                    withCredentials([
+                        string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')
+                    ]) {
+                        sh '''
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                            -Dsonar.projectKey=sonarqube-app \
+                            -Dsonar.projectName=sonarqube-app \
+                            -Dsonar.host.url=http://3.111.131.206:9000 \
+                            -Dsonar.token=sqp_ba162bd9ed8de58f666cdc563042e8cc63b4d82a
+                        '''
+                    }
+
+                    echo 'SONARQUBE SCAN SUCCESS'
+                }
+            }
+        }
+
+        stage('DEPLOY-STAGE') {
+            steps {
+                echo 'DEPLOY SUCCESS'
             }
         }
     }
