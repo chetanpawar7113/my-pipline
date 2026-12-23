@@ -7,14 +7,29 @@ pipeline {
                 echo 'PULL SUCCESS'
             }
         }
-        stage ('BUILD-STAGE') {
+        stage ('BUILD-Maven') {
             steps {
-                echo 'bild success'
+	        dir('backend') {
+		     sh 'java -version'
+		     sh 'mvn version'
+		     sh 'mvn clean package -DskipTests'
+                
+		}
             }
         }
-        stage ('TEST-STAGE') {
+        stage ('TEST-Sonarqube-Scan') {
             steps {
-                echo "TEST SUCCESS"
+	        dir('backend') {
+		    sh """
+		       mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                       -Dsonar.projectKey=sonarqube-app \
+                       -Dsonar.projectName='sonarqube-app' \
+                       -Dsonar.host.url=http://3.111.131.206:9000 \
+                       -Dsonar.token=sqp_ba162bd9ed8de58f666cdc563042e8cc63b4d82a
+		   """
+		   echo 'TEST SUCCESS'
+		}
+
             }
         }
         stage ('DEPLOY-STAGE') {
