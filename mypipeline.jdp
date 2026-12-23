@@ -23,15 +23,13 @@ pipeline {
         stage('TEST-SONARQUBE-SCAN') {
             steps {
                 dir('backend') {
-                        sh '''
-                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                            -Dsonar.projectKey=sonarqube-app \
-                            -Dsonar.projectName=sonarqube-app \
-                            -Dsonar.host.url=http://3.111.131.206:9000 \
-                            -Dsonar.token=sqp_ba162bd9ed8de58f666cdc563042e8cc63b4d82a
-                        '''
-                    }
-
+                    sh '''
+                        mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                        -Dsonar.projectKey=sonarqube-app \
+                        -Dsonar.projectName=sonarqube-app \
+                        -Dsonar.host.url=http://3.111.131.206:9000 \
+                        -Dsonar.token=sqp_ba162bd9ed8de58f666cdc563042e8cc63b4d82a
+                    '''
                     echo 'SONARQUBE SCAN SUCCESS'
                 }
             }
